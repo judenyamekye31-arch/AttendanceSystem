@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overview - ROLLCALL</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+<div class="app">
+    <aside class="side" id="side"></aside>
+    <main class="content">
+        <div class="hero hero-bg" data-pics>
+            <h2 id="greet">Welcome</h2>
+            <p id="lastSeen"></p>
+            <a class="btn" href="/session.html">Start a new session</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><div class="muted">Sessions</div><div class="n" id="sSessions">0</div></div>
+            <div class="stat"><div class="muted">Students marked present</div><div class="n" id="sPresent">0</div></div>
+            <div class="stat"><div class="muted">Active session</div><div class="n sm" id="sActive">None</div></div>
+        </div>
+
+        <div class="card">
+            <h3>Recent sessions</h3>
+            <div id="recent"></div>
+            <div id="recentEmpty" class="empty">No sessions yet. Open the QR Session page to start one.</div>
+            <a class="link" href="/history.html">View all history</a>
+        </div>
+    </main>
+</div>
+
+<script src="/pics.js"></script>
+<script src="/portal.js"></script>
+<script>
+    (async function () {
+      const me = await portalInit();
+      $('greet').textContent = (me.returning ? 'Welcome back, ' : 'Welcome, ') + me.name;
+      $('lastSeen').textContent = me.returning && me.lastLogin
+        ? 'Last login: ' + fmt(me.lastLogin)
+        : 'Your account is ready. Start your first session below.';
+
+      const list = await (await api('/api/sessions')).json();
+      $('sSessions').textContent = list.length;
+      $('sPresent').textContent = list.reduce((a, s) => a + s.count, 0);
+      const act = list.find(s => s.open);
+      $('sActive').textContent = act ? act.course : 'None';
+      $('recentEmpty').hidden = list.length > 0;
+      $('recent').innerHTML = list.slice(0, 5).map(s => `
+        <div class="row"><div class="grow"><b>${esc(s.course)}</b><br><small>${esc(s.started)}</small></div>
+        <span class="count">${s.count} present</span>
+        <a class="btn small green" href="/api/export?token=${encodeURIComponent(s.token)}">Excel</a></div>`).join('');
+    })();
+</script>
+</body>
+</html>

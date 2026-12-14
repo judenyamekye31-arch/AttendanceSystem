@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Attendance System</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body.start-page {
+          margin: 0;
+          min-height: 100vh;
+          font-family: Arial, sans-serif;
+          background: #1a237e url("/bg1.webp") center / cover no-repeat fixed;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .start-card {
+          background: rgba(255, 255, 255, 0.92);
+          padding: 40px 32px;
+          border-radius: 16px;
+          text-align: center;
+          max-width: 380px;
+          width: 90%;
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        }
+        .start-card img.logo { width: 90px; height: auto; margin-bottom: 12px; }
+        .start-card h1 { margin: 0 0 6px; font-size: 24px; color: #1a237e; }
+        .start-card p { margin: 0 0 24px; color: #555; }
+        .start-card a {
+          display: block;
+          padding: 14px;
+          margin-top: 12px;
+          border-radius: 10px;
+          text-decoration: none;
+          font-weight: bold;
+          color: #fff;
+          background: #1565c0;
+        }
+        .start-card a.secondary { background: #2e7d32; }
+    </style>
+</head>
+<body class="start-page">
+<div class="start-card">
+    <img class="logo" src="/logo.png" alt="Logo">
+    <h1>Student Attendance System</h1>
+    <p>Choose how you want to continue</p>
+    <a href="/login.html">Lecturer login</a>
+    <a class="secondary" href="/checkin.html">Student check-in</a>
+</div>
+</body>
+</html>

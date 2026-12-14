@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ROLLCALL - Lecturer Login</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .login-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; padding: 32px 6vw; }
+        .hero h2 { font-size: 44px; letter-spacing: .12em; line-height: 1.1; margin: 28px 0 8px; }
+        .hero p { font-size: 17px; margin: 0 0 26px; }
+        .features { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+        .features li { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+        .features .badge { width: 40px; height: 40px; }
+        .features svg { width: 22px; height: 22px; }
+        .panel .card { max-width: 410px; margin: 0 auto; color: var(--ink); }
+        .seg { display: flex; background: #e5e7eb; border-radius: 10px; padding: 4px; margin-bottom: 8px; }
+        .seg button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; color: #374151; font-size: 14px; }
+        .seg button.on { background: #fff; color: #1e40af; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+        .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+        #msg { margin-top: 14px; font-weight: 600; color: var(--red); min-height: 20px; }
+        @media (max-width: 800px) {
+          .login-wrap { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px; }
+          .hero h2 { font-size: 32px; margin-top: 18px; }
+          .features { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrap hero-bg" data-pics="side">
+    <section class="hero">
+        <div class="brand"><img class="logo" alt="" hidden></div>
+        <h2>ROLLCALL</h2>
+        <p>Scan the code. Check in. Done.</p>
+        <ul class="features">
+            <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span>Students check in by scanning a QR code</li>
+            <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>See who is present, live</li>
+            <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>Get the attendance list as an Excel file</li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <div class="card">
+            <div class="seg">
+                <button id="tLogin" class="on" onclick="mode('login')">Log in</button>
+                <button id="tReg" onclick="mode('register')">Create account</button>
+            </div>
+
+            <div id="pLogin">
+                <h2 style="margin-bottom:4px">Lecturer Login</h2>
+                <p class="muted" style="margin-top:0">Sign in to manage attendance.</p>
+                <input id="lUser" class="input" placeholder="Username" autocomplete="username">
+                <input id="lPass" class="input" type="password" placeholder="Password" autocomplete="current-password">
+                <button class="btn" onclick="doLogin()">Log in</button>
+            </div>
+
+            <div id="pReg" hidden>
+                <h2 style="margin-bottom:4px">Create account</h2>
+                <p class="muted" style="margin-top:0">For lecturers only.</p>
+                <input id="rName" class="input" placeholder="Full name (e.g. Dr. Kwame Mensah)" autocomplete="name">
+                <input id="rUser" class="input" placeholder="Choose a username" autocomplete="username" autocapitalize="none">
+                <p class="hint">3-20 characters: lowercase letters, digits, dot or dash.</p>
+                <input id="rPass" class="input" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password">
+                <input id="rCode" class="input" placeholder="Lecturer access code" autocomplete="off">
+                <button class="btn" onclick="doRegister()">Create account</button>
+            </div>
+
+            <div id="msg"></div>
+        </div>
+    </section>
+</div>
+
+<script src="/pics.js"></script>
+<script>
+    const $ = id => document.getElementById(id);
+    const form = {'Content-Type': 'application/x-www-form-urlencoded'};
+
+    function mode(m) {
+      const login = m === 'login';
+      $('pLogin').hidden = !login;
+      $('pReg').hidden = login;
+      $('tLogin').classList.toggle('on', login);
+      $('tReg').classList.toggle('on', !login);
+      $('msg').textContent = '';
+    }
+
+    async function send(url, data) {
+      const r = await fetch(url, {method: 'POST', headers: form, body: new URLSearchParams(data)});
+      if (r.ok) { location.href = '/dashboard.html'; }
+      else { $('msg').textContent = await r.text(); }
+    }
+
+    function doLogin() {
+      send('/api/login', {username: $('lUser').value.trim(), password: $('lPass').value});
+    }
+
+    function doRegister() {
+      send('/api/register', {
+        name: $('rName').value.trim(),
+        username: $('rUser').value.trim(),
+        password: $('rPass').value,
+        code: $('rCode').value.trim()
+      });
+    }
+
+    $('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    $('rCode').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+</script>
+</body>
+</html>

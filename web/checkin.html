@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check in</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background:#f3f4f6; display:flex; justify-content:center; padding:40px 16px; }
+        .card { background:#fff; padding:28px; border-radius:14px; width:100%; max-width:360px; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+        input, button { width:100%; padding:12px; margin-top:12px; font-size:16px; border-radius:8px; box-sizing:border-box; }
+        input { border:1px solid #ccc; }
+        button { background:#2563eb; color:#fff; border:0; cursor:pointer; }
+        #msg { margin-top:16px; font-weight:600; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Mark attendance</h2>
+    <input id="sid" placeholder="Student ID">
+    <button onclick="submitId()">Submit</button>
+    <div id="msg"></div>
+</div>
+<script>
+    const token = new URLSearchParams(location.search).get('token');
+    async function submitId() {
+      const r = await fetch('/api/checkin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({token, studentId: document.getElementById('sid').value.trim()})
+      });
+      const m = document.getElementById('msg');
+      m.textContent = await r.text();
+      m.style.color = r.ok ? 'green' : 'crimson';
+    }
+</script>
+</body>
+</html>
